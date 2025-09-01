@@ -1,0 +1,9 @@
+{
+  "permissions": {
+    "allow": [
+      "Read(//Applications/MAMP/**)"
+    ],
+    "deny": [],
+    "ask": []
+  }
+}

@@ -1,0 +1,58 @@
+<?php
+// === ENVIRONMENT CONFIGURATION ===
+$env = 'development'; // Change to 'production' in live environment
+
+if ($env === 'development') {
+    ini_set('display_errors', '1');
+    ini_set('display_startup_errors', '1');
+    error_reporting(E_ALL);
+} else {
+    ini_set('display_errors', '0');
+    ini_set('log_errors', '1');
+    ini_set('error_log', __DIR__ . '/../logs/php_errors.log'); // Ensure this directory is writable
+    error_reporting(E_ALL);
+}
+
+$is_api = (isset($_SERVER['HTTP_ACCEPT']) && str_contains($_SERVER['HTTP_ACCEPT'], 'application/json'));
+
+if (!$is_api) {
+    require_once __DIR__ . '/../includes/header.php';
+}
+
+// old version
+// require_once __DIR__ . '/../includes/header.php';
+
+// Clean the request path
+$request = trim(parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH), '/');
+
+// Optional: remove /byp prefix if needed (adjust or remove this block)
+$base = 'byp';
+if (str_starts_with($request, $base)) {
+    $request = trim(substr($request, strlen($base)), '/');
+}
+
+// Default to index.php
+if ($request === '' || $request === 'index') {
+    require __DIR__ . '/index.php';
+    require_once __DIR__ . '/../includes/footer.php';
+    exit;
+}
+
+// Check if target PHP file exists
+$target = __DIR__ . '/' . $request . '.php';
+
+if (file_exists($target)) {
+    require $target;
+} else {
+    http_response_code(404);
+    require __DIR__ . '/errors/404.php';
+}
+
+if (!$is_api) {
+    require_once __DIR__ . '/../includes/footer.php';
+}
+exit;
+
+// old version
+// require_once __DIR__ . '/../includes/footer.php';
+// exit;

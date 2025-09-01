@@ -1,0 +1,353 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>BYP</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <!-- Bootswatch -->
+    <link href="https://cdn.jsdelivr.net/npm/bootswatch@5.3.7/dist/vapor/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" rel="stylesheet">
+    <!-- Custom Styles -->
+    <link href="http://localhost/byp/assets/css/styles.css" rel="stylesheet">
+</head>
+<body>
+
+    <nav class="navbar navbar-expand-lg navbar-dark text-white fixed-top bg-primary">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="http://localhost/byp/">BYP</a>
+
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto align-items-lg-center w-100 justify-content-lg-end">
+                                            <li class="nav-item dropdown ms-lg-3">
+                            <a class="nav-link dropdown-toggle" href="#" id="profileDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                Test User                            </a>
+                            <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="profileDropdown">
+                                <li><a class="dropdown-item" href="http://localhost/byp/auth/profile"><i class="fas fa-user me-2"></i> Profile</a></li>
+                                <li><a class="dropdown-item" href="http://localhost/byp/misc/help"><i class="fas fa-user me-2"></i> Help</a></li>
+                                <li><a class="dropdown-item" href="#" onclick="openPlayer()"><i class="fas fa-play me-2"></i> Play Music</a></li>
+                                <li>
+                                    <a href="#" class="dropdown-item" onclick="openFeedbackPopup()">
+                                        <i class="fas fa-comment-dots me-2"></i> Leave Feedback
+                                    </a>
+                                </li>
+
+                                                                    <li><a class="dropdown-item" href="http://localhost/byp/auth/impersonate"><i class="fas fa-triangle-exclamation me-2"></i> Impersonate</a></li>
+                                
+                                
+                                <li><hr class="dropdown-divider"></li>
+                                <li>
+                                    <a class="dropdown-item d-flex align-items-center"
+                                       href="#"
+                                       onclick="event.preventDefault(); document.getElementById('logoutForm').submit();">
+                                        <i class="fas fa-right-from-bracket me-2"></i> Logout
+                                    </a>
+                                    <form id="logoutForm" action="http://localhost/byp/auth/logout" method="post" style="display:none;">
+                                        <input type="hidden" name="csrf_token" value="f8c8e765fb3419ed95fd5ad76ab333b29b35d96072c7cecbffe583f52d9d77c5">
+                                    </form>
+                                </li>
+                            </ul>
+                        </li>
+                                    </ul>
+            </div>
+        </div>
+        <audio id="navbar-player" preload="auto"></audio>
+    </nav>
+
+<div class="container-fluid bg-dark">
+    <div class="d-flex" style="min-height: 100vh;">
+
+        <!-- Sidebar (collapsible on small screens) -->
+        <div class="col-12 col-md-3 col-lg-2 p-0 bg-dark collapse d-md-block mt-3" id="sidebarCollapse">
+            <nav class="p-3">
+                <ul class="nav nav-pills flex-column mb-auto">
+                    <li class="nav-item"><a href="http://localhost/byp/employee/dashboard" class="nav-link text-white"><i class="fas fa-home fa-fw"></i> Dashboard</a></li>
+                                            <li class="nav-item"><a href="http://localhost/byp/employee/users/list" class="nav-link text-white"><i class="fas fa-users fa-fw"></i> Users</a></li>
+                                    </ul>
+            </nav>
+        </div>
+
+        <div class="col p-4">
+            <button class="btn btn-primary d-md-none w-100 mb-2" type="button" data-bs-toggle="collapse" data-bs-target="#sidebarCollapse">
+                <i class="fas fa-bars"></i> Users Menu
+            </button>
+
+            <div class="mb-4">
+
+                
+                
+                                    <div class="row">
+                        <div class="col-12">
+                            <div class="d-grid d-md-inline">
+                                <a href="http://localhost/byp/employee/users/add" class="btn btn-primary mt-3 mb-4"><i class="fas fa-plus"></i> Add New User</a>
+                            </div>
+                        </div>
+                    </div>
+                
+                <h2 class="mt-4 text-light">Users List</h2>
+            </div>
+
+            <div class="card bg-dark border-light text-white mt-3 mb-4 p-4">
+
+                <!-- search form -->
+                <form method="get" name="search-form" id="search-form" class="mb-3" style="max-width: 400px;">
+                    <div class="input-group">
+                        <input type="text" id="search" name="search" autocomplete="off" class="form-control" placeholder="Search users..." value="">
+                        <button class="btn btn-primary" type="submit">Search</button>
+                        <button type="button" name="clear-form" class="btn btn-secondary" id="clear-search">Clear</button>
+                    </div>
+                </form>
+                <script>
+                    document.getElementById('clear-search').addEventListener('click', function() {
+                        document.getElementById('search').value = '';
+                        document.getElementById('search-form').submit();
+                    });
+                </script>
+
+                <!-- list users -->
+                
+                    <div class="table-responsive">
+                        <table class="table table-striped table-dark mb-0 text-nowrap">
+                            <thead>
+                                <tr>
+                                  <th><a href='?sort=full_name&direction=DESC' class='text-warning'>Full Name ▲</a></th>
+                                  <th><a href='?sort=username&direction=ASC' class='text-white'>Username</a></th>
+                                  <th><a href='?sort=email&direction=ASC' class='text-white'>Email</a></th>
+                                  <th><a href='?sort=role&direction=ASC' class='text-white'>Role</a></th>
+                                  <th><a href='?sort=enabled&direction=ASC' class='text-white'>Enabled</a></th>
+                                  <th><a href='?sort=is_verified&direction=ASC' class='text-white'>Verified</a></th>
+                                  <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+
+                                                                <tr>
+                                      <td>Allison Lineberry</td>
+                                      <td>allison</td>
+                                      <td>youngeric+allison@gmail.com</td>
+                                      <td>Accounts</td>
+                                      <td>
+                                                                                        <span class="badge bg-success">Yes</span>
+                                                                                </td>
+                                      <td>
+                                                                                        <span class="badge bg-success">Yes</span>
+                                                                                </td>
+                                      <td>
+                                          <a href="http://localhost/byp/employee/users/show?id=9" class="btn btn-sm btn-info">View</a>
+                                                                                        <a href="http://localhost/byp/employee/users/edit?id=9&type=edit" class="btn btn-sm btn-primary">Edit</a>
+                                                                                                                                  <a href="http://localhost/byp/employee/users/delete?id=9&type=delete" class="btn btn-sm btn-danger">Delete</a>
+                                                                                </td>
+                                  </tr>
+                                                                <tr>
+                                      <td>Development User</td>
+                                      <td>devclient</td>
+                                      <td>nouser@nouser.com</td>
+                                      <td>Client</td>
+                                      <td>
+                                                                                        <span class="badge bg-success">Yes</span>
+                                                                                </td>
+                                      <td>
+                                                                                        <span class="badge bg-success">Yes</span>
+                                                                                </td>
+                                      <td>
+                                          <a href="http://localhost/byp/employee/users/show?id=15" class="btn btn-sm btn-info">View</a>
+                                                                                        <a href="http://localhost/byp/employee/users/edit?id=15&type=edit" class="btn btn-sm btn-primary">Edit</a>
+                                                                                                                                  <a href="http://localhost/byp/employee/users/delete?id=15&type=delete" class="btn btn-sm btn-danger">Delete</a>
+                                                                                </td>
+                                  </tr>
+                                                                <tr>
+                                      <td>Eric Young</td>
+                                      <td>eric</td>
+                                      <td>youngeric@gmail.com</td>
+                                      <td>Superadmin</td>
+                                      <td>
+                                                                                        <span class="badge bg-success">Yes</span>
+                                                                                </td>
+                                      <td>
+                                                                                        <span class="badge bg-success">Yes</span>
+                                                                                </td>
+                                      <td>
+                                          <a href="http://localhost/byp/employee/users/show?id=2" class="btn btn-sm btn-info">View</a>
+                                                                                        <a href="http://localhost/byp/employee/users/edit?id=2&type=edit" class="btn btn-sm btn-primary">Edit</a>
+                                                                                                                                  <a href="http://localhost/byp/employee/users/delete?id=2&type=delete" class="btn btn-sm btn-danger">Delete</a>
+                                                                                </td>
+                                  </tr>
+                                                                <tr>
+                                      <td>Mike McBath</td>
+                                      <td>mike</td>
+                                      <td>youngeric+mike@gmail.com</td>
+                                      <td>Executive</td>
+                                      <td>
+                                                                                        <span class="badge bg-success">Yes</span>
+                                                                                </td>
+                                      <td>
+                                                                                        <span class="badge bg-success">Yes</span>
+                                                                                </td>
+                                      <td>
+                                          <a href="http://localhost/byp/employee/users/show?id=5" class="btn btn-sm btn-info">View</a>
+                                                                                        <a href="http://localhost/byp/employee/users/edit?id=5&type=edit" class="btn btn-sm btn-primary">Edit</a>
+                                                                                                                                  <a href="http://localhost/byp/employee/users/delete?id=5&type=delete" class="btn btn-sm btn-danger">Delete</a>
+                                                                                </td>
+                                  </tr>
+                                                                <tr>
+                                      <td>monkey</td>
+                                      <td>monkey</td>
+                                      <td>alsdjfhaskdf@asdasd.xom</td>
+                                      <td>Client Admin</td>
+                                      <td>
+                                                                                        <span class="badge bg-success">Yes</span>
+                                                                                </td>
+                                      <td>
+                                                                                        <span class="badge bg-success">Yes</span>
+                                                                                </td>
+                                      <td>
+                                          <a href="http://localhost/byp/employee/users/show?id=20" class="btn btn-sm btn-info">View</a>
+                                                                                        <a href="http://localhost/byp/employee/users/edit?id=20&type=edit" class="btn btn-sm btn-primary">Edit</a>
+                                                                                                                                  <a href="http://localhost/byp/employee/users/delete?id=20&type=delete" class="btn btn-sm btn-danger">Delete</a>
+                                                                                </td>
+                                  </tr>
+                                                                <tr>
+                                      <td>Sarah Young</td>
+                                      <td>sarah</td>
+                                      <td>swcat@msn.com</td>
+                                      <td>Client</td>
+                                      <td>
+                                                                                        <span class="badge bg-success">Yes</span>
+                                                                                </td>
+                                      <td>
+                                                                                        <span class="badge bg-success">Yes</span>
+                                                                                </td>
+                                      <td>
+                                          <a href="http://localhost/byp/employee/users/show?id=14" class="btn btn-sm btn-info">View</a>
+                                                                                        <a href="http://localhost/byp/employee/users/edit?id=14&type=edit" class="btn btn-sm btn-primary">Edit</a>
+                                                                                                                                  <a href="http://localhost/byp/employee/users/delete?id=14&type=delete" class="btn btn-sm btn-danger">Delete</a>
+                                                                                </td>
+                                  </tr>
+                                                                <tr>
+                                      <td>Test User</td>
+                                      <td>testuser_689cfc59bfb80</td>
+                                      <td>testuser_689cfc59bfb80@example.com</td>
+                                      <td>Superadmin</td>
+                                      <td>
+                                                                                        <span class="badge bg-success">Yes</span>
+                                                                                </td>
+                                      <td>
+                                                                                        <span class="badge bg-success">Yes</span>
+                                                                                </td>
+                                      <td>
+                                          <a href="http://localhost/byp/employee/users/show?id=2599" class="btn btn-sm btn-info">View</a>
+                                                                                        <a href="http://localhost/byp/employee/users/edit?id=2599&type=edit" class="btn btn-sm btn-primary">Edit</a>
+                                                                                                                                  <a href="http://localhost/byp/employee/users/delete?id=2599&type=delete" class="btn btn-sm btn-danger">Delete</a>
+                                                                                </td>
+                                  </tr>
+                                                                <tr>
+                                      <td>Test User</td>
+                                      <td>PageTestUser1</td>
+                                      <td>PageTestUser1@example.com</td>
+                                      <td>Guest</td>
+                                      <td>
+                                                                                        <span class="badge bg-success">Yes</span>
+                                                                                </td>
+                                      <td>
+                                                                                        <span class="badge bg-success">Yes</span>
+                                                                                </td>
+                                      <td>
+                                          <a href="http://localhost/byp/employee/users/show?id=2600" class="btn btn-sm btn-info">View</a>
+                                                                                        <a href="http://localhost/byp/employee/users/edit?id=2600&type=edit" class="btn btn-sm btn-primary">Edit</a>
+                                                                                                                                  <a href="http://localhost/byp/employee/users/delete?id=2600&type=delete" class="btn btn-sm btn-danger">Delete</a>
+                                                                                </td>
+                                  </tr>
+                                                                <tr>
+                                      <td>Test User</td>
+                                      <td>PageTestUser2</td>
+                                      <td>PageTestUser2@example.com</td>
+                                      <td>Guest</td>
+                                      <td>
+                                                                                        <span class="badge bg-success">Yes</span>
+                                                                                </td>
+                                      <td>
+                                                                                        <span class="badge bg-success">Yes</span>
+                                                                                </td>
+                                      <td>
+                                          <a href="http://localhost/byp/employee/users/show?id=2601" class="btn btn-sm btn-info">View</a>
+                                                                                        <a href="http://localhost/byp/employee/users/edit?id=2601&type=edit" class="btn btn-sm btn-primary">Edit</a>
+                                                                                                                                  <a href="http://localhost/byp/employee/users/delete?id=2601&type=delete" class="btn btn-sm btn-danger">Delete</a>
+                                                                                </td>
+                                  </tr>
+                                                                <tr>
+                                      <td>Test User</td>
+                                      <td>PageTestUser3</td>
+                                      <td>PageTestUser3@example.com</td>
+                                      <td>Guest</td>
+                                      <td>
+                                                                                        <span class="badge bg-success">Yes</span>
+                                                                                </td>
+                                      <td>
+                                                                                        <span class="badge bg-success">Yes</span>
+                                                                                </td>
+                                      <td>
+                                          <a href="http://localhost/byp/employee/users/show?id=2602" class="btn btn-sm btn-info">View</a>
+                                                                                        <a href="http://localhost/byp/employee/users/edit?id=2602&type=edit" class="btn btn-sm btn-primary">Edit</a>
+                                                                                                                                  <a href="http://localhost/byp/employee/users/delete?id=2602&type=delete" class="btn btn-sm btn-danger">Delete</a>
+                                                                                </td>
+                                  </tr>
+                                                          </tbody>
+                        </table>
+                    </div>
+
+                                            <nav><ul class="pagination"><li class='page-item active'><a class='page-link' href='?page=1&search=&sort=full_name&direction=ASC'>1</a></li><li class='page-item '><a class='page-link' href='?page=2&search=&sort=full_name&direction=ASC'>2</a></li></ul></nav>                    
+                            </div>
+        </div>
+    </div>
+</div>
+
+
+</div>
+
+<!-- jQuery -->
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+
+<!-- Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+function openPlayer() {
+    window.open('http://localhost/byp/misc/player', 'BYP Selected Songs', 'width=400,height=300');
+}
+function openFeedbackPopup() {
+    const page = encodeURIComponent(window.location.pathname + window.location.search);
+    const url = window.location.origin + '/byp/misc/feedback?page=' + page;
+    window.open(
+        url,
+        'feedbackWindow',
+        'width=600,height=600,resizable=yes,scrollbars=yes'
+    );
+}
+
+    // dynamically change skin
+    const userSkin = document.getElementById('user_skin');
+    if(userSkin) {
+        userSkin.addEventListener('change', function() {
+            const skin = this.value;
+
+            // Change the CSS link dynamically
+            const cssLink = document.querySelector('link[href*="bootswatch"]');
+            cssLink.href = `https://cdn.jsdelivr.net/npm/bootswatch@5.3.3/dist/${skin}/bootstrap.min.css`;
+
+            // Optionally: send AJAX to server to save preference
+            fetch('save_skin.php', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/x-www-form-urlencoded'},
+                body: 'skin=' + encodeURIComponent(skin)
+            }).then(r => r.ok ? console.log('Skin updated') : alert('Failed to save skin'));
+        });
+    }
+</script>
+</body>
+</html>

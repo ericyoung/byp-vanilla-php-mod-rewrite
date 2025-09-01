@@ -1,0 +1,5 @@
+# Block direct access to all PHP files in includes/
+<FilesMatch "\.(php)$">
+    Order Deny,Allow
+    Deny from all
+</FilesMatch>

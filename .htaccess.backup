@@ -1,0 +1,11 @@
+RewriteEngine On
+
+# Skip rewrite if file or directory exists (important for assets)
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+
+# Rewrite all other requests to /pages/ preserving nested folders
+# RewriteRule ^(.*)$ pages/$1.php [L,QSA]
+RewriteRule ^(.*)$ pages/_loader.php [L,QSA]
+
+DirectoryIndex pages/index.php

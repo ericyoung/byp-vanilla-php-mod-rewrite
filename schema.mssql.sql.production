@@ -1,0 +1,184 @@
+-- SQL Server schema for My PHP App
+-- Created on: 2025-07-18
+-- SQL Server compatible version
+
+-- Users table
+CREATE TABLE users (
+    id INT IDENTITY(1,1) PRIMARY KEY,
+    username NVARCHAR(50) NOT NULL UNIQUE,
+    full_name NVARCHAR(255),
+    password_hash NVARCHAR(255) NOT NULL,
+    email NVARCHAR(100) NOT NULL UNIQUE,
+    primary_phone NVARCHAR(50) NULL,
+    notes NVARCHAR(MAX) NULL,
+    password_reset_token NVARCHAR(64) NULL,
+    password_reset_expires DATETIME NULL,
+    is_verified BIT DEFAULT 0,
+    verification_token NVARCHAR(64) NULL,
+    role NVARCHAR(50) DEFAULT 'client',
+    enabled BIT NOT NULL DEFAULT 1,
+    skin NVARCHAR(20) DEFAULT 'vapor',
+    created_at DATETIME DEFAULT GETDATE(),
+    updated_at DATETIME DEFAULT GETDATE()
+);
+
+-- Sessions table
+CREATE TABLE sessions (
+    id INT IDENTITY(1,1) PRIMARY KEY,
+    user_id INT NOT NULL,
+    session_token NVARCHAR(64) NOT NULL UNIQUE,
+    created_at DATETIME DEFAULT GETDATE(),
+    expires_at DATETIME NOT NULL,
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+);
+
+-- Companies table
+CREATE TABLE companies (
+    id INT IDENTITY(1,1) PRIMARY KEY,
+    company_name NVARCHAR(255) NOT NULL UNIQUE,
+    company_number NVARCHAR(100) NOT NULL UNIQUE,
+
+    address_line1 NVARCHAR(255) NOT NULL,
+    address_line2 NVARCHAR(255) NULL,
+    city NVARCHAR(100) NOT NULL,
+    state NVARCHAR(100) NULL,
+    postal_code NVARCHAR(20) NOT NULL,
+    country NVARCHAR(100) NOT NULL,
+
+    contact_name NVARCHAR(100) NOT NULL,
+    contact_phone NVARCHAR(50) NULL,
+    contact_email NVARCHAR(100) NULL,
+
+    notes NVARCHAR(MAX) NULL,
+    enabled BIT NOT NULL DEFAULT 1,
+
+    created_at DATETIME DEFAULT GETDATE(),
+    updated_at DATETIME DEFAULT GETDATE()
+);
+
+-- Clients table
+CREATE TABLE clients (
+    id INT IDENTITY(1,1) PRIMARY KEY,
+    user_id INT NOT NULL,
+    company_id INT NOT NULL,
+    notes NVARCHAR(MAX) NULL,
+    enabled BIT NOT NULL DEFAULT 1,
+    created_at DATETIME DEFAULT GETDATE(),
+    updated_at DATETIME DEFAULT GETDATE(),
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+    FOREIGN KEY (company_id) REFERENCES companies(id) ON DELETE CASCADE
+);
+
+-- Recipients table
+CREATE TABLE recipients (
+    id INT IDENTITY(1,1) PRIMARY KEY,
+    company_id INT NOT NULL,
+    recipient_name NVARCHAR(255) NOT NULL,
+    address_line1 NVARCHAR(255) NULL,
+    address_line2 NVARCHAR(255) NULL,
+    city NVARCHAR(100) NULL,
+    state NVARCHAR(100) NULL,
+    postal_code NVARCHAR(20) NULL,
+    country NVARCHAR(100) NULL,
+    contact_name NVARCHAR(100) NULL,
+    phone NVARCHAR(50) NULL,
+    email NVARCHAR(100) NULL,
+    recipient_type NVARCHAR(50) NOT NULL,
+    notes NVARCHAR(MAX) NULL,
+    enabled BIT NOT NULL DEFAULT 1,
+    created_at DATETIME DEFAULT GETDATE(),
+    updated_at DATETIME DEFAULT GETDATE(),
+    CONSTRAINT unique_company_recipient UNIQUE (company_id, recipient_name),
+    FOREIGN KEY (company_id) REFERENCES companies(id) ON DELETE CASCADE
+);
+
+-- Orders table
+CREATE TABLE orders (
+    id INT IDENTITY(1,1) PRIMARY KEY,
+    order_type NVARCHAR(50) NOT NULL,
+    revision_of_order_id INT NULL,
+    company_id INT NULL,
+    client_id INT NULL,
+    started_by_user_id INT NOT NULL,
+
+    promoter_name NVARCHAR(255),
+    promoter_company NVARCHAR(255),
+    promoter_email NVARCHAR(255),
+    promoter_phone NVARCHAR(50),
+
+    av_purchase_order NVARCHAR(100),
+    av_audio_order BIT DEFAULT 0,
+    av_audio_order_rush BIT DEFAULT 0,
+    av_audio_deadline_date DATE NULL,
+    av_audio_require_approval BIT DEFAULT 0,
+    av_video_order BIT DEFAULT 0,
+    av_video_order_rush BIT DEFAULT 0,
+    av_video_deadline_date DATE NULL,
+    av_video_require_approval BIT DEFAULT 0,
+
+    av_headliner NVARCHAR(MAX) NOT NULL,
+    av_support NVARCHAR(MAX) NULL,
+    av_venue NVARCHAR(255) NOT NULL,
+    av_venue_mention_the BIT DEFAULT 0,
+    av_market NVARCHAR(255) NOT NULL,
+    av_event_dates NVARCHAR(MAX) NOT NULL,
+    av_event_times NVARCHAR(MAX) NULL,
+    av_custom_string_dates NVARCHAR(MAX) NOT NULL,
+
+    av_intro_line NVARCHAR(MAX) NULL,
+    av_outro_line NVARCHAR(MAX) NULL,
+    av_produced_by NVARCHAR(MAX) NULL,
+    av_audio_ids NVARCHAR(MAX) NULL,
+    av_video_ids NVARCHAR(MAX) NULL,
+    av_required_logos NVARCHAR(255) NULL,
+
+    av_on_sale_day_time NVARCHAR(255) NULL,
+    av_mention_reserve_seats NVARCHAR(10) DEFAULT 'no',
+    av_ticket_info_locations NVARCHAR(MAX) NULL,
+
+    av_custom_isci NVARCHAR(20) NULL,
+    av_special_instructions NVARCHAR(MAX) NULL,
+
+    av_comcast_delivery BIT DEFAULT 0,
+    av_comcast_hd_delivery BIT DEFAULT 0,
+    av_comcast_hd_station NVARCHAR(255) NULL,
+    av_comcast_hd_standard_overnight BIT DEFAULT 0,
+    av_comcast_hd_one_hour BIT DEFAULT 0,
+    av_comcast_hd_closed_caption BIT DEFAULT 0,
+    av_comcast_sd_delivery BIT DEFAULT 0,
+    av_comcast_sd_station NVARCHAR(255) NULL,
+    av_comcast_sd_standard_overnight BIT DEFAULT 0,
+    av_comcast_sd_one_hour BIT DEFAULT 0,
+    av_comcast_sd_closed_caption BIT DEFAULT 0,
+
+    av_broadcast_link BIT DEFAULT 0,
+    av_broadcast_link_emails NVARCHAR(MAX) NULL,
+    av_broadcast_custom_file_spec NVARCHAR(MAX) NULL,
+
+    av_web_dub BIT DEFAULT 0,
+    av_web_dub_emails NVARCHAR(MAX) NULL,
+    av_web_dub_custom_file_spec NVARCHAR(MAX) NULL,
+
+    av_venue_files BIT DEFAULT 0,
+    av_venue_files_emails NVARCHAR(MAX) NULL,
+    av_venue_files_custom_file_spec NVARCHAR(MAX) NULL,
+
+    audio_spots_json NVARCHAR(MAX) NULL,
+    video_spots_json NVARCHAR(MAX) NULL,
+
+    created_at DATETIME DEFAULT GETDATE()
+);
+
+-- Indexes
+CREATE INDEX idx_sessions_user_id ON sessions(user_id);
+CREATE INDEX idx_companies_enabled ON companies(enabled);
+CREATE INDEX idx_clients_user_id ON clients(user_id);
+CREATE INDEX idx_clients_company_id ON clients(company_id);
+CREATE INDEX idx_users_role ON users(role);
+CREATE INDEX idx_users_enabled ON users(enabled);
+
+-- Foreign Keys not repeated where already inside CREATE TABLE
+
+-- Notes:
+-- ENUM fields were replaced with NVARCHAR and constraints can be added via CHECK() if required.
+-- MySQL DATETIME ON UPDATE CURRENT_TIMESTAMP is handled via triggers in SQL Server, or set manually in UPDATE statements.
